@@ -97,6 +97,12 @@
   G3(head/find/prop → Maybe — `docs/Maybe.md` 가 손으로 짬)·G4(Maybe 꺼내기 — 기본값·null·Just 모으기).
   **G2 는 철회** — `Either.catch` 가 이미 있다(같은 날 정정, `log/INDEX.md`).
 - **완료조건** — 소유자가 고른 항목마다 따로 세운다. 고르지 않은 항목은 이 줄에 「안 함」 으로 남긴다.
+- **G1 논의 중 (2026-12-07)** — 소유자 조건: **「Static Land 방식을 위배하면 안 된다.」** 명세 원문
+  (`rpominov/static-land` `docs/spec.md`, 같은 날 받음) 대조 결과: 비교 함수는 인스턴스에 메서드를
+  붙이지 않고 `Ord` 밖 함수로(Ord 인스턴스 무변경) · 필드 비교는 `Contravariant` 인스턴스(`T = Ord`)로
+  — 시그니처 `(a → b, T<b>) → T<a>` 와 법칙 둘을 지킬 수 있음 · 여러 기준은 `Ord` 값의
+  Semigroup/Monoid — 결합·항등 법칙 성립. NaN 은 이미 정해짐(`docs/internals.md#number-nan`:
+  수 Ord 의 정의역 밖). 소유자 선택 대기.
 
 ## ⏸ 보류 — provenance 발행 체계 (2026-08-28 등록, 2026-09-26 보류)
 
