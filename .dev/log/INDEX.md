@@ -23,6 +23,12 @@
 | `260926-todo-archive.md` | 2026-09-26 까지 `TODO.md` 본문 전체(무수정). 옛 문서의 `1차-N`·「닫힘 항목」 참조는 여기서 찾는다 |
 | `261207-gap-survey.md` | fp-ts·Sanctuary·crocks·purify 와 개념 대조. 큰 구멍 없음 — 편의 함수 층 후보 G1~G10 |
 
+**정정 (2026-12-07, 같은 날) — `261207-gap-survey.md` 는 고치지 않고 여기 적는다.**
+- **G2 철회** — `Either.catch`·`Maybe.catch` 가 이미 있고 `docs/Either.md:79` 에 예제가 있다. 실측: `Either.catch(() => JSON.parse('{"a":1}')).map(o => o.a)` → `Right(1)`, `Maybe.catch(() => JSON.parse('x'))` → `Nothing`.
+- **G4 축소** — `fromPredicate` 는 `Maybe.filter(p, Maybe.of(x))` 로 있다(실측 `Just(5)`/`Nothing`). 남는 것은 기본값 꺼내기·null 로·Just 모으기.
+- **G3 보강** — `Optics.preview(Optics.prop('a'), {b:1})` → `Just(undefined)`(없는 키도 Just), `preview(compose(prop('a'), prop('b')), {a:null})` → JS TypeError. 렌즈는 늘 초점이 있다는 전제라 "없을 수 있는 키" 는 아직 빈자리다.
+- 경위: [`../retrospect/261207-gap-survey.md`](../retrospect/261207-gap-survey.md)
+
 ## 검증 기록에서 드러난 것
 
 **계획서의 완료 조건 자체가 틀린 경우가 두 번 있었다.**

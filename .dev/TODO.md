@@ -94,7 +94,8 @@
 
 - **출처** — [`log/261207-gap-survey.md`](./log/261207-gap-survey.md). 번호는 그 기록의 것을 쓴다.
   큰 구멍은 없고 전부 편의 함수 층이다. 근거가 강한 것: G1(Ord 정렬 — `docs/Ord.md` 가 손으로 짬)·
-  G2(tryCatch, 동료 4/4)·G3(head/find/prop → Maybe — `docs/Maybe.md` 가 손으로 짬)·G4(Maybe 꺼내기).
+  G3(head/find/prop → Maybe — `docs/Maybe.md` 가 손으로 짬)·G4(Maybe 꺼내기 — 기본값·null·Just 모으기).
+  **G2 는 철회** — `Either.catch` 가 이미 있다(같은 날 정정, `log/INDEX.md`).
 - **완료조건** — 소유자가 고른 항목마다 따로 세운다. 고르지 않은 항목은 이 줄에 「안 함」 으로 남긴다.
 
 ## ⏸ 보류 — provenance 발행 체계 (2026-08-28 등록, 2026-09-26 보류)
