@@ -103,6 +103,8 @@
   — 시그니처 `(a → b, T<b>) → T<a>` 와 법칙 둘을 지킬 수 있음 · 여러 기준은 `Ord` 값의
   Semigroup/Monoid — 결합·항등 법칙 성립. NaN 은 이미 정해짐(`docs/internals.md#number-nan`:
   수 Ord 의 정의역 밖). 소유자 선택 대기.
+  소유자: "Contravariant 가 뭔지 감이 없다, 여파 예상이 어렵다" → 사본 실험으로 여파를 쟀다:
+  [`experiment/261207-ord-contramap-impact.md`](./experiment/261207-ord-contramap-impact.md).
 
 ## ⏸ 보류 — provenance 발행 체계 (2026-08-28 등록, 2026-09-26 보류)
 
