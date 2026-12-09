@@ -114,7 +114,7 @@ Ord instance. Underneath it is [the `ord` instance of `Contravariant`](./Contrav
 ```javascript
 const people = [{ name: 'B', age: 30 }, { name: 'A', age: 30 }, { name: 'C', age: 20 }];
 const byAge = Ord.by(u => u.age, 'number');
-const byName = Ord.by(u => u.name, Ord.lookup('string'));
+const byName = Ord.by(u => u.name, Ord.lookup('StringLocaleOrd'));
 
 const cmp = ord => (a, b) => ord.lte(a, b) ? (ord.lte(b, a) ? 0 : -1) : 1;
 console.log(people.slice().sort(cmp(byAge)).map(u => u.name).join(','));   // C,B,A   by age (ties keep their order)

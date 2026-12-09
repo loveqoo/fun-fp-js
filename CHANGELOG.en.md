@@ -15,7 +15,9 @@ in this file the artifact contains.
   hand-built `new Ord(...)` can. `equals` looks at that field only. [`docs/en/Ord.md#by`](./docs/en/Ord.md#by)
 - **`Contravariant` gains an `ord` instance** — what `Ord.by` runs on. To allow it, the input check of
   `Contravariant.contramap` widens from "both arguments are functions" to "a function and the
-  instance's carrier". `predicate` still rejects the same inputs; **only the error message changes**
+  instance's carrier". Ordinary non-functions are still rejected. The check now goes through the
+  same `types.check` as Functor and Profunctor (case-insensitive fallback included), so edge inputs
+  such as an object forging `_typeName` may now pass. The error message changes too
   (`both arguments must be functions` → `arguments must be (function, function)`).
   Registered instances 157 → 158. [`docs/en/Contravariant.md#ord`](./docs/en/Contravariant.md#ord)
 

@@ -160,6 +160,7 @@ const eitherArrayArrayEq = fp.Setoid.Either(fp.Setoid.Array('string'), fp.Setoid
 // **키로** 조회하면(Setoid.Array('string')) false 가 나와 법칙이 깨진다 — 그 지름길을 막는다.
 const lengthOrd = fp.Ord.lookup('StringLengthOrd');
 const byAgeOrd = fp.Ord.by(u => u.age, 'number');
+const LEN_RECORDS = [{ s: 'ab' }, { s: 'cd' }, { s: 'x' }, { s: 'xyz' }, { s: '' }];
 const AGE_RECORDS = [{ n: 'a', age: 3 }, { n: 'b', age: 3 }, { n: 'c', age: 1 }, { n: 'd', age: 7 }, { n: 'e', age: -2 }];
 const FACTORY_CASES = [
     ['Ord.Maybe("number")', 'Ord', fp.Ord.Maybe('number'), SAMPLES.Maybe],
@@ -171,6 +172,8 @@ const FACTORY_CASES = [
     // 필드 Ord 는 그 필드만 본다 — 나이가 같고 이름이 다른 쌍을 넣어야 반대칭이 equals 를 실제로 부른다.
     ['Ord.by(u => u.age, "number")', 'Ord', byAgeOrd, AGE_RECORDS],
     ['Ord.by(u => u.age, "number") 의 Setoid', 'Setoid', byAgeOrd, AGE_RECORDS],
+    // 안쪽 equals 가 === 가 아니어야 「안쪽 Ord 를 거쳤나」 와 「=== 로 비교했나」 가 갈린다(리뷰 지적 1).
+    ['Ord.by(u => u.s, StringLengthOrd)', 'Ord', fp.Ord.by(u => u.s, lengthOrd), LEN_RECORDS],
     ['Setoid.Maybe("number")', 'Setoid', fp.Setoid.Maybe('number'), SAMPLES.Maybe],
     ['Setoid.Array("number")', 'Setoid', fp.Setoid.Array('number'), SAMPLES.Array],
     ['Setoid.Either("string","number")', 'Setoid', fp.Setoid.Either('string', 'number'),
@@ -348,7 +351,7 @@ test('팩토리로만 생기는 인스턴스도 법칙을 지킨다', () => {
         }
     }
     assertEquals(report(broken), '', '팩토리 산물의 법칙');
-    assertEquals(FACTORY_CASES.length, 13, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
+    assertEquals(FACTORY_CASES.length, 14, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
 });
 
 test('Functor — 등록된 13개 전부에 항등·합성이 돈다', () => {

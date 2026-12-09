@@ -14,7 +14,9 @@ dist 파일만 받아 쓰는 경우: 헤더의 `Commit:` 줄이 그 파일의 �
   둘이 어긋날 수 없습니다. `equals` 는 그 필드만 봅니다. [`docs/Ord.md#by`](./docs/Ord.md#by)
 - **`Contravariant` 에 `ord` 인스턴스가 생깁니다** — `Ord.by` 의 속입니다. 이를 위해
   `Contravariant.contramap` 의 입력 검사가 "두 인자 모두 함수" 에서 "함수와 그 인스턴스의
-  캐리어" 로 넓어졌습니다. `predicate` 의 거부 동작은 그대로이고 **오류 문구만 바뀝니다**
+  캐리어" 로 넓어졌습니다. 평범한 함수 아닌 값은 여전히 거부합니다. 다만 검사가 Functor·
+  Profunctor 와 같은 `types.check`(대소문자 폴백 포함)를 지나게 되어, `_typeName` 을 위조한
+  객체 같은 경계 입력은 이제 통과할 수 있습니다. 오류 문구도 바뀝니다
   (`both arguments must be functions` → `arguments must be (function, function)`).
   등록 인스턴스 157 → 158. [`docs/Contravariant.md#ord`](./docs/Contravariant.md#ord)
 

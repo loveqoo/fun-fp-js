@@ -18,7 +18,7 @@ test('predicate — 판정기 앞에 변환을 끼운다', () => {
     assertEquals(isLengthEven('abc'), false);
 });
 
-test('predicate — 둘째 인자가 함수가 아니면 던진다 (검사 규칙을 넓힌 뒤에도 그대로)', () => {
+test('predicate — 평범한 함수 아닌 값은 던진다 (검사는 Functor·Profunctor 와 같은 types.check)', () => {
     const { contramap } = Contravariant.lookup('predicate');
     assertThrowsWith(() => contramap(s => s.length, 1), 'arguments must be (function, function)');
     assertThrowsWith(() => contramap(1, n => n), 'arguments must be (function, function)');
