@@ -7,6 +7,7 @@
 | --- | --- | --- |
 | `260811-7652c9-1-probe.md` | 리뷰어에 위반 5건을 심어 검출력을 잰 탐침 | [`log/260811-7652c9-1-review-probe.md`](../log/260811-7652c9-1-review-probe.md) |
 | `261207-ord-contramap-impact.md` | G1 필드 비교: Contravariant 등록(A)은 게이트 3개 + 공용 검사 규칙 + TS 선언을 건드림, `Ord.By` 만(B)은 전부 초록 — 단 아무 게이트도 안 봐서 | [`plan/261209-ord-contramap.md`](../plan/261209-ord-contramap.md) (A안 채택) |
+| `261209-delegate-check.md` | 조합 인스턴스 검사 위임(A)+표식 검사 장치화(B): 새 법칙 검사가 옛 코드에서 빨강, 사본 실패 6건 전부 의도·장부 | 미정 — 소유자 확인 후 구현 |
 
 ## 쓰는 법
 
