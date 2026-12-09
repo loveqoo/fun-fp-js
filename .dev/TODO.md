@@ -105,6 +105,9 @@
   수 Ord 의 정의역 밖). 소유자 선택 대기.
   소유자: "Contravariant 가 뭔지 감이 없다, 여파 예상이 어렵다" → 사본 실험으로 여파를 쟀다:
   [`experiment/261207-ord-contramap-impact.md`](./experiment/261207-ord-contramap-impact.md).
+  **권고 정정 (2026-12-09)** — 에이전트가 B(`Ord.By` 만)를 권하며 "나중에 A 로 옮기면 된다" 고 했는데,
+  그것이 `learning/INDEX.md` 규칙 3(YAGNI — 청구서는 「만들어놓고 가둠」 으로 온다)의 신호 그대로였다.
+  A(Contravariant 등록 + `Ord.By` 는 얇은 입구)로 권고를 바꿨다. A 의 남은 쟁점은 TS 선언 하나 — 소유자 판단.
 
 ## ⏸ 보류 — provenance 발행 체계 (2026-08-28 등록, 2026-09-26 보류)
 
