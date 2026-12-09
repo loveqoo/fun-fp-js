@@ -350,8 +350,9 @@ optics 섹션에만 언더스코어 접두사 + 약자 10개를 3회차 동안 �
 | `_PFn`/`_PForget`/`_runOptic` … 10개 | optics 에만 언더스코어 접두사 + 약자. 나머지는 `emptyFunc`/`identity`/`raise` |
 | `maybe-first` | 기존 매개변수화 키는 `maybe(first)`·`statet(maybe)` 로 **괄호 형식** — 하이픈은 조립이 안 된다 |
 | `optics` (소문자) | 안에 `Lens`/`Prism`/`Iso` 생성자가 주인공이라 `Optics` 가 맞았다 |
+| `Ord.By` (2026-12-09, 계획 단계) | 타입 클래스에 붙은 대문자 이름 13개는 **전부 타입 이름**(`Maybe`·`Array`·`Struct`·`Writer`…)이고 소문자 3개는 함수다(실측). `By` 는 타입이 아니다 — 조회 없이 지었다 |
 
-**셋 다 소유자가 잡았다. 내가 잡은 것은 하나도 없다.**
+**넷 다 소유자가 잡았다. 내가 잡은 것은 하나도 없다.** (넷째는 코드에 들어가기 전, 이름을 묻는 자리에서 잡혔다.)
 
 ```
 Object.keys(fp).filter(k => k[0] === k[0].toUpperCase())   // 대문자 = 타입/타입클래스 38개
