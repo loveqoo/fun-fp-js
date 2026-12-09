@@ -48,6 +48,28 @@ isLengthEven('hi');     // true  (length 2)
 isLengthEven('hello');  // false (length 5)
 ```
 
+## Example: Ord {#ord}
+
+A comparator (`Ord`) also **takes** values to judge them, so it has the same shape. Put
+"person → age" in front of an Ord that compares numbers and you get an Ord that compares people by age.
+
+```javascript
+const { contramap } = Contravariant.lookup('ord');
+const byAge = contramap(u => u.age, Ord.lookup('number'));
+
+console.log(byAge.lte({ name: 'A', age: 20 }, { name: 'B', age: 30 }));     // true
+console.log(byAge.equals({ name: 'A', age: 30 }, { name: 'B', age: 30 }));  // true   looks at age only
+console.log(byAge instanceof Ord);                                          // true
+```
+
+`equals` and `lte` **go through the same transformation**, so they cannot disagree. Building one by
+hand with `new Ord(...)` means keeping the two in step yourself. The short entrance for the same thing
+is [`Ord.by`](./Ord.md#by).
+
+**The result's `equals` looks at that field only** — above it is `true` even though the names differ.
+That is lawful (antisymmetry holds for this `equals`); to compare whole records use
+[`Setoid.Struct`](./internals.md#container-setoid).
+
 ## Functor vs Contravariant
 
 ```

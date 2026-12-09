@@ -21,6 +21,7 @@
  */
 
 import type { TypeLambda } from "./HKT";
+import type { Ord } from "./TypeClasses";
 import type { Identity } from "./data/Identity";
 
 export interface ArrayTypeLambda extends TypeLambda {
@@ -60,6 +61,11 @@ export interface ObjectCarrier<A> {
 }
 export interface ObjectTypeLambda extends TypeLambda {
     readonly type: ObjectCarrier<this["Target"]>;
+}
+
+// Ord — Contravariant 의 'ord' 키. 캐리어가 Ord 인스턴스이고 변하는 자리는 입력(In)이다.
+export interface OrdTypeLambda extends TypeLambda {
+    readonly type: Ord<this["In"]>;
 }
 
 // Tuple — Bifunctor 의 'tuple' 키. bimap 이 [Out2, Target] 두 자리를 함께 변환한다.

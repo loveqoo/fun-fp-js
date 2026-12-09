@@ -14,6 +14,7 @@ import {
     ChainRec,
     Extend,
     Comonad,
+    Ord,
 } from "../TypeClasses";
 import type { ChainRecStep } from "../TypeClasses";
 import { Maybe } from "../data/Maybe";
@@ -29,6 +30,7 @@ import type { ValidationTypeLambda } from "../data/Validation";
 import type {
     ArrayTypeLambda,
     FunctionTypeLambda,
+    OrdTypeLambda,
 } from "../TypeLambdas";
 // Trigger builtin module-augmentation (ArrayTypeLambda etc. on registries)
 import "../data/builtins";
@@ -103,6 +105,15 @@ const s2: ChainRecStep<never, string> = ChainRec.done("ok");
 // 런타임 키는 'predicate' 다 — 'function' 은 TS 에만 있던 유령 키였다(재리뷰 3차 1번).
 const cF = Contravariant.lookup("predicate");
 type _5a = Expect<Equals<typeof cF, Contravariant<FunctionTypeLambda>>>;
+const cO = Contravariant.lookup("ord");
+type _5o1 = Expect<Equals<typeof cO, Contravariant<OrdTypeLambda>>>;
+type Person = { name: string; age: number };
+const byAge = Ord.by((p: Person) => p.age, "number");
+type _5o2 = Expect<Equals<typeof byAge, Ord<Person>>>;
+const byAge2 = Ord.by((p: Person) => p.age, Ord.lookup("number"));
+type _5o3 = Expect<Equals<typeof byAge2, Ord<Person>>>;
+// @ts-expect-error — 필드는 number 인데 안쪽은 string 비교법
+Ord.by((p: Person) => p.age, "string");
 // A predicate on number, contramapped to a predicate on string-length
 declare const isPositive: (n: number) => boolean;
 const isPositiveLen = cF.contramap(

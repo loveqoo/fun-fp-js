@@ -709,6 +709,11 @@ export interface OrdStatic {
     readonly Array: {
         <K extends keyof OrdInstances>(inner: K): Ord<ReadonlyArray<OrdInstances[K]>>;
         <A>(inner: Ord<A>): Ord<ReadonlyArray<A>>;
+    };    // Contravariant('ord') 의 입구 — equals·lte 가 같은 f 를 지난다. 소문자: 타입 이름이 아니다.
+    readonly by: {
+        <A, K extends keyof OrdInstances>(f: (a: A) => OrdInstances[K], inner: K): Ord<A>;
+        <A, B>(f: (a: A) => B, inner: Ord<B>): Ord<A>;
+        <A>(f: (a: A) => unknown, inner: `${"array" | "maybe"}(${string})`): Ord<A>;
     };
 }
 export declare const Ord: OrdStatic;

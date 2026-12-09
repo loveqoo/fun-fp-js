@@ -159,6 +159,8 @@ const eitherArrayArrayEq = fp.Setoid.Either(fp.Setoid.Array('string'), fp.Setoid
 // 반대칭이 equals(['ab'],['cd']) === true 를 요구한다. 짝 Setoid 를 안쪽 Ord 가 아니라
 // **키로** 조회하면(Setoid.Array('string')) false 가 나와 법칙이 깨진다 — 그 지름길을 막는다.
 const lengthOrd = fp.Ord.lookup('StringLengthOrd');
+const byAgeOrd = fp.Ord.by(u => u.age, 'number');
+const AGE_RECORDS = [{ n: 'a', age: 3 }, { n: 'b', age: 3 }, { n: 'c', age: 1 }, { n: 'd', age: 7 }, { n: 'e', age: -2 }];
 const FACTORY_CASES = [
     ['Ord.Maybe("number")', 'Ord', fp.Ord.Maybe('number'), SAMPLES.Maybe],
     ['Ord.Array("number")', 'Ord', fp.Ord.Array('number'), SAMPLES.Array],
@@ -166,6 +168,9 @@ const FACTORY_CASES = [
         [[], [], ['ab'], ['cd'], ['xyz'], ['ab', 'q']]],
     ['Ord.Maybe(StringLengthOrd)', 'Ord', fp.Ord.Maybe(lengthOrd),
         [Nothing(), Nothing(), Just('ab'), Just('cd'), Just('xyz')]],
+    // 필드 Ord 는 그 필드만 본다 — 나이가 같고 이름이 다른 쌍을 넣어야 반대칭이 equals 를 실제로 부른다.
+    ['Ord.by(u => u.age, "number")', 'Ord', byAgeOrd, AGE_RECORDS],
+    ['Ord.by(u => u.age, "number") 의 Setoid', 'Setoid', byAgeOrd, AGE_RECORDS],
     ['Setoid.Maybe("number")', 'Setoid', fp.Setoid.Maybe('number'), SAMPLES.Maybe],
     ['Setoid.Array("number")', 'Setoid', fp.Setoid.Array('number'), SAMPLES.Array],
     ['Setoid.Either("string","number")', 'Setoid', fp.Setoid.Either('string', 'number'),
@@ -343,7 +348,7 @@ test('팩토리로만 생기는 인스턴스도 법칙을 지킨다', () => {
         }
     }
     assertEquals(report(broken), '', '팩토리 산물의 법칙');
-    assertEquals(FACTORY_CASES.length, 11, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
+    assertEquals(FACTORY_CASES.length, 13, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
 });
 
 test('Functor — 등록된 13개 전부에 항등·합성이 돈다', () => {
@@ -516,6 +521,15 @@ const PROFUNCTOR_KIT = {
     TaggedChoice: { p: 7, tuples: null, eithers: null, seeds: null, obs: () => snapOne },
 };
 
+// Ord 의 같음은 행동으로 본다 — 표본의 모든 쌍에서 lte·equals 가 같으면 같은 Ord 다.
+const CONTRAVARIANT_KIT = {
+    PredicateContravariant: { u: x => x > 0, see: xs => p => JSON.stringify(xs.map(p)) },
+    OrdContravariant: {
+        u: fp.Ord.lookup('number'),
+        see: xs => o => JSON.stringify(xs.map(a => xs.map(b => [o.lte(a, b), o.equals(a, b)]))),
+    },
+};
+
 // 명세를 지키지 못하는 자리. **이유가 곧 판정 근거다** — 이유 없이 여기 추가하지 마라.
 // 소유자 결정이 필요한 것은 .dev/TODO.md 에 항목으로 올린다.
 // 2026-08-15 현재 비어 있다. 마지막까지 남아 있던 Wander 는 두 사영 법칙을 넣으며 뺐다.
@@ -563,11 +577,13 @@ const CLASS_LAWS = {
         }
         return bad;
     },
-    Contravariant: C => {
-        const pred = x => x > 0;
+    // 캐리어가 함수가 아닌 것이 있다(Ord). Profunctor 처럼 kit 이 캐리어와 「같음을 보는 법」 을 준다.
+    Contravariant: (C, _obs, _key, label) => {
+        const kit = CONTRAVARIANT_KIT[label]; if (!kit) return null;
+        const see = kit.see(FN_INPUTS_F);
         const bad = [];
-        FN_INPUTS_F.every(x => C.contramap(y => y, pred)(x) === pred(x)) || bad.push('항등 깨짐');
-        FN_INPUTS_F.every(x => C.contramap(y => fnA(fnB(y)), pred)(x) === C.contramap(fnB, C.contramap(fnA, pred))(x))
+        see(C.contramap(y => y, kit.u)) === see(kit.u) || bad.push('항등 깨짐');
+        see(C.contramap(y => fnA(fnB(y)), kit.u)) === see(C.contramap(fnB, C.contramap(fnA, kit.u)))
             || bad.push('합성 깨짐');
         return bad;
     },
@@ -830,7 +846,7 @@ test('나머지 타입 클래스 — 등록된 인스턴스 전부에 명세 법
     }
     assertEquals(uncovered.join(' | '), '', '표본이나 여는 법이 없어 검사하지 못한 인스턴스');
     assertEquals(report(broken), '', '명세 법칙을 어긴 인스턴스');
-    assertEquals(checked, 109, '법칙을 돌린 인스턴스 수가 달라졌다');
+    assertEquals(checked, 110, '법칙을 돌린 인스턴스 수가 달라졌다');
     assertEquals(instancesOf('Reducible').length, 2, 'Reducible 인스턴스 수가 달라졌다');
     // MonadError 는 클래스별로도 잠근다 — 합계 하나로는 인스턴스 교체가 숨는다(5차 리뷰 Minor 8).
     assertEquals(instancesOf('MonadError').length, 2, 'MonadError 인스턴스 수가 달라졌다');

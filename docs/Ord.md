@@ -106,6 +106,25 @@ const sortBy = arr => [...arr].sort((a, b) =>
 sortBy([3, 1, 4, 1, 5]);  // [1, 1, 3, 4, 5]
 ```
 
+### 필드로 비교 — `Ord.by` {#by}
+
+레코드를 한 필드로 비교하는 Ord 를 만듭니다. 안쪽 비교법은 키 문자열이나 Ord 인스턴스로 줍니다.
+속은 [`Contravariant` 의 `ord` 인스턴스](./Contravariant.md#ord)입니다.
+
+```javascript
+const people = [{ name: '나', age: 30 }, { name: '가', age: 30 }, { name: '다', age: 20 }];
+const byAge = Ord.by(u => u.age, 'number');
+const byName = Ord.by(u => u.name, Ord.lookup('StringLocaleOrd'));
+
+const cmp = ord => (a, b) => ord.lte(a, b) ? (ord.lte(b, a) ? 0 : -1) : 1;
+console.log(people.slice().sort(cmp(byAge)).map(u => u.name).join(','));   // 다,나,가   나이순(같으면 원래 순서)
+console.log(people.slice().sort(cmp(byName)).map(u => u.name).join(','));  // 가,나,다
+console.log(byAge.equals(people[0], people[1]));                           // true   나이만 본다
+```
+
+`equals` 는 **그 필드만 봅니다** — 이름이 달라도 나이가 같으면 같습니다. 필드 값의 타입은 안쪽 Ord
+가 지킵니다(`'number'` 로 만든 Ord 에 문자열 나이를 넣으면 던집니다).
+
 ### 최소/최대값
 
 ```javascript

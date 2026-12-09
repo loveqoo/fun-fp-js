@@ -1,6 +1,6 @@
 // Ord Laws Tests
 import fp from '../index.js';
-import { test, assertEquals, logSection } from './utils.js';
+import { test, assertEquals, assertThrowsWith, logSection } from './utils.js';
 
 const { Ord, Setoid } = fp;
 
@@ -183,6 +183,38 @@ test('법칙 — 전순서·반대칭·추이 (Array)', () => {
     for (const a of xs) for (const b of xs) for (const c of xs) {
         if (O.lte(a, b) && O.lte(b, c)) assertEquals(O.lte(a, c), true, '추이성');
     }
+});
+
+// === Ord.by — 필드로 비교한다 (Contravariant(ord) 의 입구) ===
+const people = [{ name: '나', age: 30 }, { name: '가', age: 30 }, { name: '다', age: 20 }];
+
+test('Ord.by: 키 문자열로도 인스턴스로도 안쪽을 받는다', () => {
+    for (const inner of ['number', Ord.lookup('number')]) {
+        const O = Ord.by(u => u.age, inner);
+        assertEquals(O.lte(people[2], people[0]), true);
+        assertEquals(O.lte(people[0], people[2]), false);
+    }
+});
+
+test('Ord.by: equals 는 그 필드만 본다 — 이름이 달라도 나이가 같으면 같다', () => {
+    const O = Ord.by(u => u.age, 'number');
+    assertEquals(O.equals(people[0], people[1]), true);
+    assertEquals(O.equals(people[0], people[2]), false);
+});
+
+test('Ord.by: 조립 키도 안쪽이 된다', () => {
+    const O = Ord.by(u => u.nick, 'maybe(string)');
+    assertEquals(O.lte({ nick: fp.Maybe.Nothing() }, { nick: fp.Maybe.Just('a') }), true);
+});
+
+test('Ord.by: f 가 함수가 아니거나 안쪽이 Ord 가 아니면 던진다', () => {
+    assertThrowsWith(() => Ord.by(1, 'number'), 'Ord.by');
+    assertThrowsWith(() => Ord.by(u => u.age, 'nope'), 'Ord.by: inner must be a supported Ord key or Ord instance');
+});
+
+test('Ord.by: 필드 값의 타입은 안쪽 Ord 가 지킨다', () => {
+    const O = Ord.by(u => u.age, 'number');
+    assertThrowsWith(() => O.lte({ age: '1' }, { age: '2' }), 'Ord.lte');
 });
 
 console.log('\n✅ Ord tests completed');

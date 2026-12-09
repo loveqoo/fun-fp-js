@@ -319,7 +319,8 @@ const checkAndSet = (config => {
         Contravariant: {
             strict: (instance, contramap) => {
                 typeof contramap !== 'function' && raise(new TypeError('Contravariant.contramap: contramap must be a function'));
-                instance.contramap = (f, g) => types.equals(f, g, 'function') ? contramap(f, g) : raise(new TypeError('Contravariant.contramap: both arguments must be functions'));
+                // 둘째 인자는 함수가 아닐 수 있다(Ord) — Profunctor 처럼 instance.type 으로 본다. docs/Contravariant.md#ord
+                instance.contramap = (f, g) => (types.isFunction(f) && types.check(g, instance.type)) ? contramap(f, g) : raise(new TypeError(`Contravariant.contramap: arguments must be (function, ${instance.type})`));
             },
             loose: (instance, contramap) => { instance.contramap = (f, g) => contramap(f, g); }
         },
@@ -1764,6 +1765,18 @@ addResolver(Setoid, key => {
     const parts = splitTopLevel(m[2]);
     return parts.length === 2 ? Setoid.Either(parts[0], parts[1]) : null;
 });
+// 비교 전에 f 를 지난다 — equals 와 lte 가 같은 f 를 지나 서로 어긋날 수 없다. docs/Contravariant.md#ord
+class OrdContravariant extends Contravariant {
+    constructor() {
+        super((f, ord) => {
+            (ord && ord[Symbols.Ord] === true) || raise(new TypeError('Contravariant.contramap: second argument must be an Ord instance'));
+            return new Ord(new Setoid((a, b) => ord.equals(f(a), f(b)), 'any', null), (a, b) => ord.lte(f(a), f(b)), 'any', null);
+        }, 'any', Contravariant.types, 'ord');
+    }
+}
+modules.push(OrdContravariant);
+// Contravariant(ord) 의 입구. 소문자인 것은 By 가 타입 이름이 아니라서다 — CLAUDE.md 「Traps」
+Ord.by = (f, inner) => Contravariant.lookup('ord').contramap(types.checkFunction(f, 'Ord.by'), resolveInnerOrd('Ord.by', inner).instance);
 addResolver(Ord, key => {
     const m = /^(maybe|array)\((.+)\)$/.exec(key);
     return !m ? null : m[1] === 'maybe' ? Ord.Maybe(m[2]) : Ord.Array(m[2]);

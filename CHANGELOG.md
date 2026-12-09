@@ -9,7 +9,14 @@
 
 dist 파일만 받아 쓰는 경우: 헤더의 `Commit:` 줄이 그 파일의 시점을 가리킵니다.
 
-지금은 비어 있습니다.
+- **`Ord.by(f, inner)` — 필드로 비교하는 Ord.** `Ord.by(u => u.age, 'number')` 는 사람을 나이로
+  비교합니다. `equals` 와 `lte` 가 같은 `f` 를 지나므로 손으로 `new Ord(...)` 를 만들 때처럼
+  둘이 어긋날 수 없습니다. `equals` 는 그 필드만 봅니다. [`docs/Ord.md#by`](./docs/Ord.md#by)
+- **`Contravariant` 에 `ord` 인스턴스가 생깁니다** — `Ord.by` 의 속입니다. 이를 위해
+  `Contravariant.contramap` 의 입력 검사가 "두 인자 모두 함수" 에서 "함수와 그 인스턴스의
+  캐리어" 로 넓어졌습니다. `predicate` 의 거부 동작은 그대로이고 **오류 문구만 바뀝니다**
+  (`both arguments must be functions` → `arguments must be (function, function)`).
+  등록 인스턴스 157 → 158. [`docs/Contravariant.md#ord`](./docs/Contravariant.md#ord)
 
 ## 0.2.2 — 2026-08-28
 

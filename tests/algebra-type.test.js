@@ -56,6 +56,7 @@ const EXCEPTIONS = {
     TaskCategory: ['function', '같은 이유'],
     TupleBifunctor: ['Array', '런타임 튜플은 Array 다'],
     PredicateContravariant: ['function', 'predicate 는 함수다'],
+    OrdContravariant: ['any', '캐리어가 Ord 인스턴스다 — 클래스 이름이 NumberOrd·StringOrd… 로 제각각이라 정규 이름이 없다. Symbols.Ord 로 따로 본다'],
     FirstSemigroup: ['any', '값 타입을 보지 않는다 — CLAUDE.md 「Traps」'],
     LastSemigroup: ['any', '값 타입을 보지 않는다 — CLAUDE.md 「Traps」'],
     DefaultSetoid: ['any', '===  는 값 타입을 보지 않는다 — lookup(\'default\')'],
@@ -132,7 +133,7 @@ test('레지스트리 순회가 인스턴스를 빠뜨리지도 늘리지도 않
     // 개수를 못 박는다. 인스턴스를 더하거나 지우면 여기서 멈춰 "이 게이트를 갱신하라" 고
     // 말한다 — `>= N` 으로 두면 **느는 쪽**을 통째로 못 본다.
     const all = REGISTERED;
-    assertEquals(all.length, 157, '인스턴스 수가 달라졌다 — 새 인스턴스의 .type 을 이 게이트에 넣어라');
+    assertEquals(all.length, 158, '인스턴스 수가 달라졌다 — 새 인스턴스의 .type 을 이 게이트에 넣어라');
     const unnamed = all.filter(r => !r.isNamed).map(r => r.label).sort();
     assertEquals(unnamed.join(','),
         'Monoid(maybe),Semigroup(maybe)',

@@ -10,7 +10,14 @@ The detailed history lives in `git log` and `.dev/`.
 If you consume the dist files directly: the `Commit:` line in the header tells you which point
 in this file the artifact contains.
 
-Currently empty.
+- **`Ord.by(f, inner)` — an Ord that compares by a field.** `Ord.by(u => u.age, 'number')` compares
+  people by age. `equals` and `lte` go through the same `f`, so they cannot disagree the way a
+  hand-built `new Ord(...)` can. `equals` looks at that field only. [`docs/en/Ord.md#by`](./docs/en/Ord.md#by)
+- **`Contravariant` gains an `ord` instance** — what `Ord.by` runs on. To allow it, the input check of
+  `Contravariant.contramap` widens from "both arguments are functions" to "a function and the
+  instance's carrier". `predicate` still rejects the same inputs; **only the error message changes**
+  (`both arguments must be functions` → `arguments must be (function, function)`).
+  Registered instances 157 → 158. [`docs/en/Contravariant.md#ord`](./docs/en/Contravariant.md#ord)
 
 ## 0.2.2 — 2026-08-28
 

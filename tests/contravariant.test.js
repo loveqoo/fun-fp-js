@@ -1,23 +1,45 @@
-// Contravariant tests
+// Contravariant tests — 등록된 두 캐리어: predicate(함수)·ord(Ord 인스턴스)
 import fp from '../index.js';
-import { test, assertEquals, assert, logSection } from './utils.js';
+import { test, assertEquals, assert, assertThrowsWith, logSection } from './utils.js';
 
-const { Contravariant } = fp;
+const { Contravariant, Ord } = fp;
 
 logSection('Contravariant');
 
-test('Contravariant.types exists', () => {
-    assert(typeof Contravariant.types === 'object', 'Contravariant.types should exist');
+test('등록된 인스턴스는 predicate 와 ord 둘이다', () => {
+    assertEquals(Object.keys(Contravariant.types).sort().join(','),
+        'OrdContravariant,PredicateContravariant,ord,predicate');
 });
 
-// Note: Contravariant is the opposite of Functor
-// contramap :: (b -> a) -> f a -> f b
-// Example: Predicates are contravariant
+test('predicate — 판정기 앞에 변환을 끼운다', () => {
+    const { contramap } = Contravariant.lookup('predicate');
+    const isLengthEven = contramap(s => s.length, n => n % 2 === 0);
+    assertEquals(isLengthEven('ab'), true);
+    assertEquals(isLengthEven('abc'), false);
+});
 
-// Currently no Contravariant instances are registered
-// A typical example would be:
-// const Predicate = {
-//   contramap: (f, pred) => x => pred(f(x))
-// }
+test('predicate — 둘째 인자가 함수가 아니면 던진다 (검사 규칙을 넓힌 뒤에도 그대로)', () => {
+    const { contramap } = Contravariant.lookup('predicate');
+    assertThrowsWith(() => contramap(s => s.length, 1), 'arguments must be (function, function)');
+    assertThrowsWith(() => contramap(1, n => n), 'arguments must be (function, function)');
+    assertThrowsWith(() => contramap(s => s.length, Ord.lookup('number')), 'arguments must be (function, function)');
+});
+
+test('ord — 비교기 앞에 변환을 끼운다', () => {
+    const { contramap } = Contravariant.lookup('ord');
+    const byLen = contramap(s => s.length, Ord.lookup('number'));
+    assertEquals(byLen.lte('ab', 'xyz'), true);
+    assertEquals(byLen.lte('xyz', 'ab'), false);
+    assertEquals(byLen.equals('ab', 'cd'), true, '길이만 본다');
+    assert(byLen instanceof Ord, '결과는 Ord 다');
+});
+
+test('ord — 둘째 인자가 Ord 가 아니면 던진다', () => {
+    const { contramap } = Contravariant.lookup('ord');
+    assertThrowsWith(() => contramap(x => x, {}), 'second argument must be an Ord instance');
+    assertThrowsWith(() => contramap(x => x, x => x), 'second argument must be an Ord instance');
+    assertThrowsWith(() => contramap(x => x, fp.Setoid.lookup('number')), 'second argument must be an Ord instance');
+    assertThrowsWith(() => contramap(1, Ord.lookup('number')), 'arguments must be (function, any)');
+});
 
 console.log('\n✅ Contravariant tests completed\n');

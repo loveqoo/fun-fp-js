@@ -85,6 +85,9 @@ replace this: it misses runtime APIs like `findLast` that only Node 14/16 catch.
   reads the registry as it stands. `all('maybe').maybeSemigroupoid` is `undefined`
   — that instance is Kleisli, so its `.type` is `'function'`.
 - Probe `Object.keys(fp)` before naming; never by `.lookup`. Keys nest: `plus(maybe)`.
+- **A capitalized name on a type class is a type name, nothing else** — `Ord.Array`, `Setoid.Struct`
+  (13 of 13, 2026-12-09); every other static there is a lowercase function (`Algebra.all`, `Ord.by`).
+  `Ord.By` was proposed without probing and caught by the owner — the fourth naming slip.
 - Green `npm test` ≠ unchanged behavior; use `npm run baseline` + mutation testing
   (plant a deliberate defect, check the suite catches it, restore). Always write the
   full term — bare "mutation" reads as mutable state in an FP repo.
