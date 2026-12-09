@@ -1,8 +1,8 @@
 /**
  * Fun-FP-JS - Functional Programming Library
  * Version: 0.2.2
- * Commit: 858dbc5eba41619755b0bef26ec9a0ee190be7f3
- * Built: 2026-12-09T14:41:38.877Z
+ * Commit: 4c15f62ab85aab319f22f453d9dfb0f1ab5f2877
+ * Built: 2026-12-09T14:53:59.665Z
  * Changelog: https://github.com/loveqoo/fun-fp-js/blob/main/CHANGELOG.md
  * Static Land specification compliant
  */
