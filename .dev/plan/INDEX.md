@@ -11,6 +11,7 @@
 | `260814-type-ast.md` | `.type` 을 문자열에서 타입 AST 로 — **계획, 착수 전.** 결정 넷이 열려 있다 |
 | `260814-strong-choice-wander.md` | `Strong`/`Choice`/`Wander` 타입 클래스 — **완료 (5단계 전부).** 완료조건 하나 미달(optics 테스트 3줄 수정) — `.dev/TODO.md` 참조 |
 | `260829-free-concurrency-candidates.md` | Free 동시성 후보(fan-out/fan-in·race(k)·fiber) — **가능성 기록, 착수 미정.** 소유자 명시 지시 시에만 착수 |
+| `261209-ord-contramap.md` | G1 Ord 로 정렬 — 1단계 Contravariant(ord) + 입구 팩토리, 2단계 비교 함수·여러 기준·min/max/clamp(결정 대기) |
 
 ## 정정 — 개별 문서보다 이쪽이 우선한다
 
@@ -79,4 +80,3 @@ Semigroup)에서 **이미 된다**. 계획서가 겁냈던 82개 인스턴스는
 
 프로토타입 44줄로 기존 조립 키 13종 왕복 실패 0건, `tuple`/`Map`/`Set` 까지 잡는다.
 그림자 검사 **2억 105만 회 호출에 불일치 0회** — 2단계까지는 동작이 안 바뀐다.
-

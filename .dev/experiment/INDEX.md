@@ -6,7 +6,7 @@
 | 파일 | 무엇 | 결론이 어디로 갔나 |
 | --- | --- | --- |
 | `260811-7652c9-1-probe.md` | 리뷰어에 위반 5건을 심어 검출력을 잰 탐침 | [`log/260811-7652c9-1-review-probe.md`](../log/260811-7652c9-1-review-probe.md) |
-| `261207-ord-contramap-impact.md` | G1 필드 비교: Contravariant 등록(A)은 게이트 3개 + 공용 검사 규칙 + TS 선언을 건드림, `Ord.By` 만(B)은 전부 초록 — 단 아무 게이트도 안 봐서 | 미정 — G1 결정 후 `plan/` 으로 |
+| `261207-ord-contramap-impact.md` | G1 필드 비교: Contravariant 등록(A)은 게이트 3개 + 공용 검사 규칙 + TS 선언을 건드림, `Ord.By` 만(B)은 전부 초록 — 단 아무 게이트도 안 봐서 | [`plan/261209-ord-contramap.md`](../plan/261209-ord-contramap.md) (A안 채택) |
 
 ## 쓰는 법
 
