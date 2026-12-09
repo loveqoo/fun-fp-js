@@ -12,13 +12,17 @@ dist 파일만 받아 쓰는 경우: 헤더의 `Commit:` 줄이 그 파일의 �
 - **`Ord.by(f, inner)` — 필드로 비교하는 Ord.** `Ord.by(u => u.age, 'number')` 는 사람을 나이로
   비교합니다. `equals` 와 `lte` 가 같은 `f` 를 지나므로 손으로 `new Ord(...)` 를 만들 때처럼
   둘이 어긋날 수 없습니다. `equals` 는 그 필드만 봅니다. [`docs/Ord.md#by`](./docs/Ord.md#by)
-- **`Contravariant` 에 `ord` 인스턴스가 생깁니다** — `Ord.by` 의 속입니다. 이를 위해
+- **`Setoid.by(f, inner)` — 필드로 같은지 보는 Setoid.** `Ord.by` 와 달리 순서가 없는 값(참/거짓
+  등)도 됩니다. `Setoid.by(u => u.active, 'boolean')`. [`docs/Setoid.md#by`](./docs/Setoid.md#by)
+- **두 `by` 모두 같은 종류의 값끼리만 비교합니다** — 클래스가 다른 객체를 섞으면 던집니다(이
+  라이브러리의 다른 비교법과 같은 규칙, 소유자 결정). 평범한 객체끼리는 해당 없습니다.
+- **`Contravariant` 에 `setoid`·`ord` 인스턴스가 생깁니다** — 두 `by` 의 속입니다(`ord` 의 같음은 `setoid` 로 만듭니다). 이를 위해
   `Contravariant.contramap` 의 입력 검사가 "두 인자 모두 함수" 에서 "함수와 그 인스턴스의
   캐리어" 로 넓어졌습니다. 평범한 함수 아닌 값은 여전히 거부합니다. 다만 검사가 Functor·
   Profunctor 와 같은 `types.check`(대소문자 폴백 포함)를 지나게 되어, `_typeName` 을 위조한
   객체 같은 경계 입력은 이제 통과할 수 있습니다. 오류 문구도 바뀝니다
   (`both arguments must be functions` → `arguments must be (function, function)`).
-  등록 인스턴스 157 → 158. [`docs/Contravariant.md#ord`](./docs/Contravariant.md#ord)
+  등록 인스턴스 157 → 159. [`docs/Contravariant.md#setoid`](./docs/Contravariant.md#setoid)
 
 ## 0.2.2 — 2026-08-28
 

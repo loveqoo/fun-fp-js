@@ -217,4 +217,12 @@ test('Ord.by: 필드 값의 타입은 안쪽 Ord 가 지킨다', () => {
     assertThrowsWith(() => O.lte({ age: '1' }, { age: '2' }), 'Ord.lte');
 });
 
+test('Ord.by: 클래스가 다른 객체끼리는 던진다 — 같은 종류끼리만 비교한다(소유자 결정 2026-12-09)', () => {
+    class Admin { constructor(age) { this.age = age; } }
+    class User { constructor(age) { this.age = age; } }
+    const O = Ord.by(u => u.age, 'number');
+    assertEquals(O.lte(new User(1), new User(2)), true);
+    assertThrowsWith(() => O.lte(new Admin(30), new User(20)), 'Ord.lte');
+});
+
 console.log('\n✅ Ord tests completed');

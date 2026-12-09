@@ -15,6 +15,7 @@ import {
     Extend,
     Comonad,
     Ord,
+    Setoid,
 } from "../TypeClasses";
 import type { ChainRecStep } from "../TypeClasses";
 import { Maybe } from "../data/Maybe";
@@ -31,6 +32,7 @@ import type {
     ArrayTypeLambda,
     FunctionTypeLambda,
     OrdTypeLambda,
+    SetoidTypeLambda,
 } from "../TypeLambdas";
 // Trigger builtin module-augmentation (ArrayTypeLambda etc. on registries)
 import "../data/builtins";
@@ -114,6 +116,10 @@ const byAge2 = Ord.by((p: Person) => p.age, Ord.lookup("number"));
 type _5o3 = Expect<Equals<typeof byAge2, Ord<Person>>>;
 // @ts-expect-error — 필드는 number 인데 안쪽은 string 비교법
 Ord.by((p: Person) => p.age, "string");
+const cS = Contravariant.lookup("setoid");
+type _5o4 = Expect<Equals<typeof cS, Contravariant<SetoidTypeLambda>>>;
+const sameActive = Setoid.by((p: Person & { active: boolean }) => p.active, "boolean");
+type _5o5 = Expect<Equals<typeof sameActive, Setoid<Person & { active: boolean }>>>;
 // A predicate on number, contramapped to a predicate on string-length
 declare const isPositive: (n: number) => boolean;
 const isPositiveLen = cF.contramap(

@@ -125,6 +125,18 @@ console.log(byAge.equals(people[0], people[1]));                           // tr
 `equals` 는 **그 필드만 봅니다** — 이름이 달라도 나이가 같으면 같습니다. 필드 값의 타입은 안쪽 Ord
 가 지킵니다(`'number'` 로 만든 Ord 에 문자열 나이를 넣으면 던집니다).
 
+**같은 종류의 값끼리만 비교합니다.** 클래스가 다른 객체를 섞으면 나이가 있어도 던집니다 — 이 라이브러리의
+다른 비교법과 같은 규칙입니다. 평범한 객체(`{ ... }`)끼리는 해당 없습니다.
+
+```javascript
+class Admin { constructor(age) { this.age = age; } }
+class User { constructor(age) { this.age = age; } }
+const byAge = Ord.by(u => u.age, 'number');
+console.log(byAge.lte(new User(1), new User(2)));        // true
+try { byAge.lte(new Admin(30), new User(20)); }
+catch (e) { console.log(e.constructor.name); }           // TypeError
+```
+
 ### 최소/최대값
 
 ```javascript

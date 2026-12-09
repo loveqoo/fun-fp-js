@@ -1765,17 +1765,28 @@ addResolver(Setoid, key => {
     const parts = splitTopLevel(m[2]);
     return parts.length === 2 ? Setoid.Either(parts[0], parts[1]) : null;
 });
-// 비교 전에 f 를 지난다 — equals 와 lte 가 같은 f 를 지나 서로 어긋날 수 없다. docs/Contravariant.md#ord
+// 비교 전에 f 를 지난다 — 같음을 필드로 본다. docs/Contravariant.md#setoid
+class SetoidContravariant extends Contravariant {
+    constructor() {
+        super((f, setoid) => {
+            (setoid && setoid[Symbols.Setoid] === true) || raise(new TypeError('Contravariant.contramap: second argument must be a Setoid instance'));
+            return new Setoid((a, b) => setoid.equals(f(a), f(b)), 'any', null);
+        }, 'any', Contravariant.types, 'setoid');
+    }
+}
+modules.push(SetoidContravariant);
+// 같음은 위 setoid 인스턴스로 만든다 — equals 와 lte 가 같은 f 를 지나 어긋날 수 없다. docs/Contravariant.md#ord
 class OrdContravariant extends Contravariant {
     constructor() {
         super((f, ord) => {
             (ord && ord[Symbols.Ord] === true) || raise(new TypeError('Contravariant.contramap: second argument must be an Ord instance'));
-            return new Ord(new Setoid((a, b) => ord.equals(f(a), f(b)), 'any', null), (a, b) => ord.lte(f(a), f(b)), 'any', null);
+            return new Ord(Contravariant.lookup('setoid').contramap(f, ord), (a, b) => ord.lte(f(a), f(b)), 'any', null);
         }, 'any', Contravariant.types, 'ord');
     }
 }
 modules.push(OrdContravariant);
-// Contravariant(ord) 의 입구. 소문자인 것은 By 가 타입 이름이 아니라서다 — CLAUDE.md 「Traps」
+// Contravariant(setoid·ord) 의 입구. 소문자인 것은 by 가 타입 이름이 아니라서다 — CLAUDE.md 「Traps」
+Setoid.by = (f, inner) => Contravariant.lookup('setoid').contramap(types.checkFunction(f, 'Setoid.by'), resolveInnerSetoid('Setoid.by', inner).instance);
 Ord.by = (f, inner) => Contravariant.lookup('ord').contramap(types.checkFunction(f, 'Ord.by'), resolveInnerOrd('Ord.by', inner).instance);
 addResolver(Ord, key => {
     const m = /^(maybe|array)\((.+)\)$/.exec(key);

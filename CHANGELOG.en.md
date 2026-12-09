@@ -13,13 +13,17 @@ in this file the artifact contains.
 - **`Ord.by(f, inner)` — an Ord that compares by a field.** `Ord.by(u => u.age, 'number')` compares
   people by age. `equals` and `lte` go through the same `f`, so they cannot disagree the way a
   hand-built `new Ord(...)` can. `equals` looks at that field only. [`docs/en/Ord.md#by`](./docs/en/Ord.md#by)
-- **`Contravariant` gains an `ord` instance** — what `Ord.by` runs on. To allow it, the input check of
+- **`Setoid.by(f, inner)` — a Setoid that compares by a field.** Unlike `Ord.by` it works for values
+  without an order (booleans and the like). `Setoid.by(u => u.active, 'boolean')`. [`docs/en/Setoid.md#by`](./docs/en/Setoid.md#by)
+- **Both `by`s compare only values of the same kind** — mixing objects of different classes throws (the
+  same rule as every other comparison here; owner's decision). Plain objects are not affected.
+- **`Contravariant` gains `setoid` and `ord` instances** — what the two `by`s run on (`ord` builds its equality with `setoid`). To allow it, the input check of
   `Contravariant.contramap` widens from "both arguments are functions" to "a function and the
   instance's carrier". Ordinary non-functions are still rejected. The check now goes through the
   same `types.check` as Functor and Profunctor (case-insensitive fallback included), so edge inputs
   such as an object forging `_typeName` may now pass. The error message changes too
   (`both arguments must be functions` → `arguments must be (function, function)`).
-  Registered instances 157 → 158. [`docs/en/Contravariant.md#ord`](./docs/en/Contravariant.md#ord)
+  Registered instances 157 → 159. [`docs/en/Contravariant.md#setoid`](./docs/en/Contravariant.md#setoid)
 
 ## 0.2.2 — 2026-08-28
 

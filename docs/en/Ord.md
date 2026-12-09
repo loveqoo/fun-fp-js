@@ -125,6 +125,19 @@ console.log(byAge.equals(people[0], people[1]));                           // tr
 `equals` **looks at that field only** — different names, same age, equal. The inner Ord guards the
 field's type (an Ord built from `'number'` throws on a string age).
 
+**Only values of the same kind are compared.** Mixing objects of different classes throws even when
+both have an age — the same rule as every other comparison in this library. Plain objects (`{ ... }`)
+are not affected.
+
+```javascript
+class Admin { constructor(age) { this.age = age; } }
+class User { constructor(age) { this.age = age; } }
+const byAge = Ord.by(u => u.age, 'number');
+console.log(byAge.lte(new User(1), new User(2)));        // true
+try { byAge.lte(new Admin(30), new User(20)); }
+catch (e) { console.log(e.constructor.name); }           // TypeError
+```
+
 ### Min / max
 
 ```javascript

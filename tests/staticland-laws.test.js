@@ -174,6 +174,9 @@ const FACTORY_CASES = [
     ['Ord.by(u => u.age, "number") 의 Setoid', 'Setoid', byAgeOrd, AGE_RECORDS],
     // 안쪽 equals 가 === 가 아니어야 「안쪽 Ord 를 거쳤나」 와 「=== 로 비교했나」 가 갈린다(리뷰 지적 1).
     ['Ord.by(u => u.s, StringLengthOrd)', 'Ord', fp.Ord.by(u => u.s, lengthOrd), LEN_RECORDS],
+    ['Setoid.by(u => u.s, StringLengthSetoid)', 'Setoid', fp.Setoid.by(u => u.s, 'StringLengthSetoid'), LEN_RECORDS],
+    ['Setoid.by(u => u.on, "boolean")', 'Setoid', fp.Setoid.by(u => u.on, 'boolean'),
+        [{ on: true }, { on: true }, { on: false }]],
     ['Setoid.Maybe("number")', 'Setoid', fp.Setoid.Maybe('number'), SAMPLES.Maybe],
     ['Setoid.Array("number")', 'Setoid', fp.Setoid.Array('number'), SAMPLES.Array],
     ['Setoid.Either("string","number")', 'Setoid', fp.Setoid.Either('string', 'number'),
@@ -351,7 +354,7 @@ test('팩토리로만 생기는 인스턴스도 법칙을 지킨다', () => {
         }
     }
     assertEquals(report(broken), '', '팩토리 산물의 법칙');
-    assertEquals(FACTORY_CASES.length, 14, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
+    assertEquals(FACTORY_CASES.length, 16, '팩토리 명단이 달라졌다 — 새 팩토리를 넣었으면 표본도 넣어라');
 });
 
 test('Functor — 등록된 13개 전부에 항등·합성이 돈다', () => {
@@ -527,6 +530,10 @@ const PROFUNCTOR_KIT = {
 // Ord 의 같음은 행동으로 본다 — 표본의 모든 쌍에서 lte·equals 가 같으면 같은 Ord 다.
 const CONTRAVARIANT_KIT = {
     PredicateContravariant: { u: x => x > 0, see: xs => p => JSON.stringify(xs.map(p)) },
+    SetoidContravariant: {
+        u: fp.Setoid.lookup('number'),
+        see: xs => o => JSON.stringify(xs.map(a => xs.map(b => o.equals(a, b)))),
+    },
     OrdContravariant: {
         u: fp.Ord.lookup('number'),
         see: xs => o => JSON.stringify(xs.map(a => xs.map(b => [o.lte(a, b), o.equals(a, b)]))),
@@ -849,7 +856,7 @@ test('나머지 타입 클래스 — 등록된 인스턴스 전부에 명세 법
     }
     assertEquals(uncovered.join(' | '), '', '표본이나 여는 법이 없어 검사하지 못한 인스턴스');
     assertEquals(report(broken), '', '명세 법칙을 어긴 인스턴스');
-    assertEquals(checked, 110, '법칙을 돌린 인스턴스 수가 달라졌다');
+    assertEquals(checked, 111, '법칙을 돌린 인스턴스 수가 달라졌다');
     assertEquals(instancesOf('Reducible').length, 2, 'Reducible 인스턴스 수가 달라졌다');
     // MonadError 는 클래스별로도 잠근다 — 합계 하나로는 인스턴스 교체가 숨는다(5차 리뷰 Minor 8).
     assertEquals(instancesOf('MonadError').length, 2, 'MonadError 인스턴스 수가 달라졌다');

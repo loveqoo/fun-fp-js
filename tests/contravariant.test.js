@@ -6,9 +6,24 @@ const { Contravariant, Ord } = fp;
 
 logSection('Contravariant');
 
-test('등록된 인스턴스는 predicate 와 ord 둘이다', () => {
+test('등록된 인스턴스는 predicate·setoid·ord 셋이다', () => {
     assertEquals(Object.keys(Contravariant.types).sort().join(','),
-        'OrdContravariant,PredicateContravariant,ord,predicate');
+        'OrdContravariant,PredicateContravariant,SetoidContravariant,ord,predicate,setoid');
+});
+
+test('setoid — 같음 판정기 앞에 변환을 끼운다', () => {
+    const { contramap } = Contravariant.lookup('setoid');
+    const sameActive = contramap(u => u.active, fp.Setoid.lookup('boolean'));
+    assertEquals(sameActive.equals({ active: true, n: 1 }, { active: true, n: 2 }), true);
+    assertEquals(sameActive.equals({ active: true }, { active: false }), false);
+    assert(sameActive instanceof fp.Setoid, '결과는 Setoid 다');
+});
+
+test('setoid — 둘째 인자가 Setoid 가 아니면 던진다 (Ord 는 Setoid 라 받는다)', () => {
+    const { contramap } = Contravariant.lookup('setoid');
+    assertThrowsWith(() => contramap(x => x, {}), 'second argument must be a Setoid instance');
+    assertThrowsWith(() => contramap(x => x, x => x), 'second argument must be a Setoid instance');
+    assertEquals(contramap(s => s.length, Ord.lookup('number')).equals('ab', 'cd'), true);
 });
 
 test('predicate — 판정기 앞에 변환을 끼운다', () => {

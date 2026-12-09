@@ -14,7 +14,7 @@ import type {
     TupleTypeLambda,
 } from "../TypeLambdas";
 import type { Maybe } from "./Maybe";
-import type { IdentityTypeLambda, OrdTypeLambda } from "../TypeLambdas";
+import type { IdentityTypeLambda, OrdTypeLambda, SetoidTypeLambda } from "../TypeLambdas";
 
 // ─── Array ───────────────────────────────────────────────────────────
 // Runtime: Semigroup (str-style concat), Monoid, Filterable, Functor,
@@ -52,6 +52,7 @@ declare module "../TypeClasses" {
     interface MonadInstances         { readonly function: FunctionTypeLambda }
     interface ContravariantInstances { readonly predicate: FunctionTypeLambda }
     interface ContravariantInstances { readonly ord: OrdTypeLambda }
+    interface ContravariantInstances { readonly setoid: SetoidTypeLambda }
     interface ProfunctorInstances    { readonly function: FunctionTypeLambda }
     interface StrongInstances        { readonly function: FunctionTypeLambda }
     interface ChoiceInstances        { readonly function: FunctionTypeLambda }

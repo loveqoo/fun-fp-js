@@ -1,6 +1,6 @@
 // Setoid Laws Tests
 import fp from '../index.js';
-import { test, assertEquals, assertThrows, logSection } from './utils.js';
+import { test, assertEquals, assertThrows, assertThrowsWith, logSection } from './utils.js';
 
 const { Setoid } = fp;
 
@@ -282,6 +282,34 @@ test('Struct - 상속 필드는 own 으로 인정하지 않는다', () => {
     const inherited = Object.assign(Object.create({ a: 1 }), { x: 9 });
     assertEquals(S.equals(inherited, { a: 1 }), false, '상속 필드를 own 으로 인정했다');
     assertEquals(S.equals({ a: 1 }, { a: 1 }), true, 'own 필드 비교가 깨졌다');
+});
+
+// === Setoid.by — 필드로 같은지 본다 (Contravariant(setoid) 의 입구) ===
+test('Setoid.by: 순서가 없는 값(boolean)도 필드로 비교한다 — Ord.by 로는 못 하는 것', () => {
+    const S = fp.Setoid.by(u => u.active, 'boolean');
+    assertEquals(S.equals({ active: true, n: 1 }, { active: true, n: 2 }), true);
+    assertEquals(S.equals({ active: true }, { active: false }), false);
+    assertThrowsWith(() => fp.Ord.by(u => u.active, 'boolean'), 'Ord.by: inner must be');
+});
+
+test('Setoid.by: 키 문자열·Setoid 인스턴스·Ord 인스턴스 모두 안쪽이 된다', () => {
+    const recs = [{ s: 'ab' }, { s: 'cd' }];
+    assertEquals(fp.Setoid.by(u => u.s, 'StringLengthSetoid').equals(recs[0], recs[1]), true);
+    assertEquals(fp.Setoid.by(u => u.s, fp.Setoid.lookup('string')).equals(recs[0], recs[1]), false);
+    assertEquals(fp.Setoid.by(u => u.s, fp.Ord.lookup('StringLengthOrd')).equals(recs[0], recs[1]), true);
+});
+
+test('Setoid.by: f 가 함수가 아니거나 안쪽이 Setoid 가 아니면 던진다', () => {
+    assertThrowsWith(() => fp.Setoid.by(1, 'number'), 'Setoid.by');
+    assertThrowsWith(() => fp.Setoid.by(u => u.id, 'nope'), 'Setoid.by: inner must be a supported Setoid key or Setoid instance');
+});
+
+test('Setoid.by: 클래스가 다른 객체끼리는 던진다 — 같은 종류끼리만 비교한다(소유자 결정 2026-12-09)', () => {
+    class Admin { constructor(id) { this.id = id; } }
+    class User { constructor(id) { this.id = id; } }
+    const S = fp.Setoid.by(u => u.id, 'number');
+    assertEquals(S.equals(new User(1), new User(1)), true);
+    assertThrowsWith(() => S.equals(new Admin(1), new User(1)), 'Setoid.equals');
 });
 
 console.log('\n✅ Setoid tests completed');

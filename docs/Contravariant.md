@@ -47,6 +47,19 @@ isLengthEven('hi');     // true  (length 2)
 isLengthEven('hello');  // false (length 5)
 ```
 
+## 예시: Setoid {#setoid}
+
+같음 판정기(`Setoid`)도 값을 받아서 판단합니다. 「사람 → 활성 여부」 를 끼우면 사람을 활성 여부로
+비교하는 Setoid 가 됩니다. 짧은 입구는 [`Setoid.by`](./Setoid.md#by) 입니다.
+
+```javascript
+const { contramap } = Contravariant.lookup('setoid');
+const sameActive = contramap(u => u.active, Setoid.lookup('boolean'));
+
+console.log(sameActive.equals({ name: '가', active: true }, { name: '나', active: true }));  // true
+console.log(sameActive instanceof Setoid);                                                  // true
+```
+
 ## 예시: Ord {#ord}
 
 비교기(`Ord`)도 값을 **받아서** 판단하므로 같은 모양입니다. 숫자를 비교하는 Ord 앞에
@@ -61,7 +74,7 @@ console.log(byAge.equals({ name: '가', age: 30 }, { name: '나', age: 30 }));  
 console.log(byAge instanceof Ord);                                            // true
 ```
 
-`equals` 와 `lte` 가 **같은 변환을 지나므로** 둘이 어긋날 수 없습니다. 손으로 `new Ord(...)` 를
+`equals` 와 `lte` 가 **같은 변환을 지나므로**(같음은 위 `setoid` 인스턴스로 만듭니다) 둘이 어긋날 수 없습니다. 손으로 `new Ord(...)` 를
 만들면 둘을 따로 맞춰야 합니다. 같은 일을 짧게 쓰는 입구가 [`Ord.by`](./Ord.md#by) 입니다.
 
 **결과의 `equals` 는 그 필드만 봅니다** — 위에서 이름이 달라도 `true` 입니다. 법칙상 옳고(반대칭은

@@ -21,7 +21,7 @@
  */
 
 import type { TypeLambda } from "./HKT";
-import type { Ord } from "./TypeClasses";
+import type { Ord, Setoid } from "./TypeClasses";
 import type { Identity } from "./data/Identity";
 
 export interface ArrayTypeLambda extends TypeLambda {
@@ -61,6 +61,11 @@ export interface ObjectCarrier<A> {
 }
 export interface ObjectTypeLambda extends TypeLambda {
     readonly type: ObjectCarrier<this["Target"]>;
+}
+
+// Setoid — Contravariant 의 'setoid' 키. 캐리어가 Setoid 인스턴스, 변하는 자리는 입력(In).
+export interface SetoidTypeLambda extends TypeLambda {
+    readonly type: Setoid<this["In"]>;
 }
 
 // Ord — Contravariant 의 'ord' 키. 캐리어가 Ord 인스턴스이고 변하는 자리는 입력(In)이다.

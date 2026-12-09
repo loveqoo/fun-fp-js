@@ -86,14 +86,33 @@ uniqueBy([1, 2, 1, 3, 2]);  // [1, 2, 3]
 
 ### Finding an element in an array
 ```javascript
-// no built-in Setoid for objects, so build one yourself
-const setoid = new Setoid((a, b) => a.id === b.id, 'Object');
+const setoid = Setoid.by(x => x.id, 'number');   // equal by id — see the next section
 
 const findBy = (target, arr) => arr.find(x => setoid.equals(x, target));
 
-findBy({id: 1}, [{id: 1, name: 'a'}, {id: 2, name: 'b'}]);
-// {id: 1, name: 'a'}
+console.log(findBy({id: 1}, [{id: 1, name: 'a'}, {id: 2, name: 'b'}]).name);  // a
 ```
+
+### Equality by a field — `Setoid.by` {#by}
+
+Builds a Setoid that compares records by one field. Give the inner comparison as a key string or a
+Setoid (or Ord) instance. Underneath it is [the `setoid` instance of `Contravariant`](./Contravariant.md#setoid).
+Unlike [`Ord.by`](./Ord.md#by) it works for **values without an order** (booleans and the like).
+
+```javascript
+const sameActive = Setoid.by(u => u.active, 'boolean');
+console.log(sameActive.equals({ name: 'A', active: true }, { name: 'B', active: true }));  // true   names are ignored
+console.log(sameActive.equals({ active: true }, { active: false }));                      // false
+
+class Admin { constructor(id) { this.id = id; } }
+class User { constructor(id) { this.id = id; } }
+try { Setoid.by(u => u.id, 'number').equals(new Admin(1), new User(1)); }
+catch (e) { console.log(e.constructor.name); }  // TypeError   different classes are not compared
+```
+
+**Only values of the same kind are compared.** Mixing objects of different classes (`Admin` and `User`)
+throws even when the field matches — the same rule as every other comparison in this library. Plain
+objects (`{ ... }`) are not affected.
 
 ## Related type classes
 

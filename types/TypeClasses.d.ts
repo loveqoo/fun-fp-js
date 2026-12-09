@@ -688,6 +688,12 @@ export interface SetoidStatic {
     readonly Struct: (
         fields: Record<string, string | Setoid<unknown>>
     ) => Setoid<Record<string, unknown>>;
+    // Contravariant('setoid') 의 입구 — 같음을 한 필드로 본다. 소문자: 타입 이름이 아니다.
+    readonly by: {
+        <A, K extends keyof SetoidInstances>(f: (a: A) => SetoidInstances[K], inner: K): Setoid<A>;
+        <A, B>(f: (a: A) => B, inner: Setoid<B>): Setoid<A>;
+        <A>(f: (a: A) => unknown, inner: `${"array" | "maybe" | "either"}(${string})`): Setoid<A>;
+    };
 }
 export declare const Setoid: SetoidStatic;
 

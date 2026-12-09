@@ -48,6 +48,19 @@ isLengthEven('hi');     // true  (length 2)
 isLengthEven('hello');  // false (length 5)
 ```
 
+## Example: Setoid {#setoid}
+
+An equality judge (`Setoid`) also takes values to judge them. Put "person → active flag" in front and
+you get a Setoid that compares people by that flag. The short entrance is [`Setoid.by`](./Setoid.md#by).
+
+```javascript
+const { contramap } = Contravariant.lookup('setoid');
+const sameActive = contramap(u => u.active, Setoid.lookup('boolean'));
+
+console.log(sameActive.equals({ name: 'A', active: true }, { name: 'B', active: true }));  // true
+console.log(sameActive instanceof Setoid);                                                // true
+```
+
 ## Example: Ord {#ord}
 
 A comparator (`Ord`) also **takes** values to judge them, so it has the same shape. Put
@@ -62,7 +75,7 @@ console.log(byAge.equals({ name: 'A', age: 30 }, { name: 'B', age: 30 }));  // t
 console.log(byAge instanceof Ord);                                          // true
 ```
 
-`equals` and `lte` **go through the same transformation**, so they cannot disagree. Building one by
+`equals` and `lte` **go through the same transformation** (equality is built with the `setoid` instance above), so they cannot disagree. Building one by
 hand with `new Ord(...)` means keeping the two in step yourself. The short entrance for the same thing
 is [`Ord.by`](./Ord.md#by).
 
